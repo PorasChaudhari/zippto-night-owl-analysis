@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+outputs/zippto_night_owl.db
+.DS_Store
+Thumbs.db
