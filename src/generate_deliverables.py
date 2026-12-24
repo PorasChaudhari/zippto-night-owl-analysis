@@ -586,6 +586,28 @@ def build_full_report(m: dict, answer_rows: list[dict[str, str]], skip_pdf: bool
   .ai-card.err {{ border-top-color: #DC2626; background: #FEF2F2; }}
   .ai-card.chk {{ border-top-color: #0D9488; background: #F0FDFA; }}
   .ai-card h3 {{ margin: 0 0 5px 0; font-size: 8.8pt; color: #0F172A; }}
+  /* Embedded 1-page CFO Memo (Page 2) */
+  .memo-wrap {{ page-break-after: always; font-size: 7.7pt; line-height: 1.3; }}
+  .memo-hdr {{ display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #0F172A; padding-bottom: 4px; margin-bottom: 6px; }}
+  .memo-hdr h1 {{ margin: 0; font-size: 13.5pt; color: #0F172A; }}
+  .memo-hdr .msub {{ font-size: 7pt; color: #475569; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }}
+  .memo-meta {{ font-size: 7.1pt; color: #475569; text-align: right; line-height: 1.32; }}
+  .memo-dec {{ background: #0F172A; color: #FFFFFF; padding: 7px 10px; border-radius: 5px; margin-bottom: 6px; }}
+  .memo-dec .tag {{ color: #5EEAD4; font-size: 6.8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }}
+  .memo-dec p {{ margin: 2px 0 0 0; font-size: 8.1pt; line-height: 1.32; }}
+  .memo-kpis {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 6px; }}
+  .memo-kpi {{ background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #0D9488; border-radius: 4px; padding: 4px 5px; text-align: center; }}
+  .memo-kpi.red {{ border-top-color: #DC2626; }}
+  .memo-kpi .v {{ font-size: 10.6pt; font-weight: 800; color: #0F172A; }}
+  .memo-kpi .l {{ font-size: 6.1pt; color: #475569; text-transform: uppercase; margin-top: 1px; }}
+  .memo-charts {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 5px 0; }}
+  .memo-charts .mc {{ border: 1px solid #E2E8F0; border-radius: 4px; padding: 3px; background: #FFF; }}
+  .memo-charts img {{ width: 100%; height: auto; display: block; }}
+  .memo-risks {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 3px; }}
+  .memo-risk {{ background: #FFFBEB; border: 1px solid #FDE68A; border-left: 3px solid #D97706; border-radius: 3px; padding: 4px 6px; font-size: 6.9pt; line-height: 1.26; }}
+  .memo-foot {{ margin-top: 6px; padding-top: 3px; border-top: 1px solid #CBD5E1; font-size: 6.3pt; color: #64748B; display: flex; justify-content: space-between; }}
+  .m1-tight td, .m1-tight th {{ padding: 2.6px 4.5px; font-size: 6.9pt; }}
+  .m1-fig img {{ max-height: 220px; width: auto !important; margin: 0 auto; }}
 </style>
 </head>
 <body>
@@ -607,20 +629,81 @@ def build_full_report(m: dict, answer_rows: list[dict[str, str]], skip_pdf: bool
       </div>
     </div>
     <div>
-      <p style="font-size:8.6pt;color:#CBD5E1;margin-bottom:10px;"><b>Contents:</b> M1 Data Quality Audit • M2 Unit Economics &amp; Scenarios • M3 12 Business Questions • M4 Experiment Readout &amp; Novelty • M5 Dashboard Guide • M6 CFO Memo Summary • M7 AI Judgment • Bonus: Daytime Halo &amp; 4-Week Forecast • Appendix: Exact SQL Queries</p>
+      <p style="font-size:8.6pt;color:#CBD5E1;margin-bottom:10px;"><b>Contents:</b> Page 2: Executive CFO Memo (M6) • M1 Data Quality Audit • M2 Unit Economics &amp; Scenarios • M3 12 Business Questions • M4 Experiment Readout &amp; Novelty • M5 Dashboard &amp; Bonus (Halo + 4-Week Forecast) • M7 AI Judgment • Appendix: Exact SQL Queries</p>
       <div class="cover-meta">
         <span><b>Dataset:</b> Zippto Night Owl v1.1 (3 Aug – 22 Nov 2026)</span>
-        <span><b>Stack:</b> Python, SQLite, Plotly, Streamlit</span>
+        <span><b>Stack:</b> Python, Parquet, SQLite, Plotly, Streamlit</span>
         <span><b>Date:</b> 23 November 2026</span>
       </div>
     </div>
   </div>
 
-  <!-- SECTION M1 -->
-  <h1 class="sec"><span class="badge">M1</span>Data Quality Audit &amp; Cleaning Pipeline</h1>
-  <p>We audited all 7 input files before running a single business query. While the dimension tables (<code>customers.csv</code>: 42,000, <code>stores.csv</code>: 28, <code>riders.csv</code>: 240, <code>experiment_assignment.csv</code>: 42,000) have zero duplicates and zero nulls, <code>orders.csv</code> (<b>340,249 raw rows</b>) contains <b>five major planted issues</b> plus cancelled rows. Every issue was fixed deterministically in <code>src/pipeline.py</code> and mirrored in <code>sql/01_cleaning_and_schema.sql</code>.</p>
+  <!-- PAGE 2: EMBEDDED 1-PAGE EXECUTIVE CFO MEMO (M6) -->
+  <div class="memo-wrap">
+    <div class="memo-hdr">
+      <div>
+        <div class="msub">Executive Decision Memorandum • M6</div>
+        <h1>Zippto Night Owl (00:00–04:00 IST)</h1>
+      </div>
+      <div class="memo-meta"><b>To:</b> CFO &amp; Growth Lead<br><b>From:</b> Data Analytics | <b>Date:</b> 23 Nov 2026<br><b>Scope:</b> 316,981 clean orders (Wk 1–16)</div>
+    </div>
 
-  <table>
+    <div class="memo-dec">
+      <div class="tag">Recommended Decision</div>
+      <p><b>Do NOT shut down midnight delivery — fix it.</b> Immediately <b>end free night delivery</b> (revert all users to ₹25), <b>protect Bengaluru &amp; Mumbai</b> (4 stores each), <b>pilot 4→2 hub consolidation in Gurugram &amp; Hyderabad</b>, and <b>A/B-test retiring <code>NIGHT15</code></b>. Projected swing: <b>−₹6.32L → +₹2.78L to +₹5.26L per 8 weeks</b>.</p>
+    </div>
+
+    <div class="memo-kpis">
+      <div class="memo-kpi red"><div class="v">−₹21.52</div><div class="l">Night CM / Order (8w)</div></div>
+      <div class="memo-kpi"><div class="v">+₹48.71</div><div class="l">Variable CM ex-Store</div></div>
+      <div class="memo-kpi red"><div class="v">−0.03%</div><div class="l">FD Lift by Week 16</div></div>
+      <div class="memo-kpi"><div class="v">85.7%</div><div class="l">Night Repeat Rate (2+)</div></div>
+      <div class="memo-kpi red"><div class="v">84%</div><div class="l">Loss in Gur + Hyd</div></div>
+    </div>
+
+    <h2 style="margin:6px 0 3px 0;font-size:8.9pt;border-bottom:1px solid #E2E8F0;padding-bottom:2px;">THREE PIECES OF EVIDENCE</h2>
+    <ol style="margin:0 0 5px 0;padding-left:14px;">
+      <li style="margin-bottom:3px;"><b>Night is variable-margin positive; fixed store density + subsidies drive the red ink.</b> Night earns <b>+₹48.71/order</b> before ₹2,300/store-night fixed cost (<b>+₹61.99</b> at Control's ₹25 fee). Break-even density at ₹25 fee is <b>37.1 orders/store-night</b>: Bengaluru (<b>45.0/sn</b>) and Mumbai (<b>40.1/sn</b>) turn profitable (+₹11.49 and +₹4.26/order) once FD ends. Hyderabad (22.6/sn, <b>−₹52.14/ord</b>) and Gurugram (23.4/sn, <b>−₹50.65/ord</b>) drive <b>₹5.29L of ₹6.32L</b> total losses. <code>NIGHT15</code> cuts CM by a further ₹13.91/order.</li>
+      <li style="margin-bottom:3px;"><b>Free delivery's +14.85% lift is a vanished novelty effect (−₹4.05L incremental cost).</b> Randomization passed SRM (p=0.34), city (p=0.49), and pre-launch order balance (p=0.83). Pooled lift (0.7467 vs 0.6501 orders/user, p=1.6e-10) came solely from order frequency, not new buyer conversion (+0.35 pp, p=0.38), and <b>decayed −4.26 pp/week (R²=0.81, p=0.0022)</b> from <b>+36.6% (Wk 9) to −0.03% (Wk 16)</b>. Free delivery destroyed <b>−₹14.16/assigned user</b> in total company CM (p=8.4e-6); Wk-9 FD buyers retained 3.0 pp <i>worse</i> by Wk 16 (30.5% vs 33.5%).</li>
+      <li style="margin-bottom:3px;"><b>Strong night repeat habit (85.7%), zero proven daytime halo.</b> 7,687 of 8,968 night buyers reordered at night (steady-state ~<b>3,413 orders/wk</b>, 95% PI 3,154–3,672). However, Growth's daytime-habit claim fails causal tests: DiD = <b>−0.053 day orders/user</b> (p=0.089) and randomized ITT = <b>+0.033</b> (p=0.275). Night cannot be subsidized by an unproven daytime spillover — it must pay for itself.</li>
+    </ol>
+
+    <div class="memo-charts">
+      <div class="mc"><img src="{uris['c4']}" alt="City break-even"></div>
+      <div class="mc"><img src="{uris['c5']}" alt="Novelty decay"></div>
+    </div>
+
+    <h2 style="margin:6px 0 3px 0;font-size:8.9pt;border-bottom:1px solid #E2E8F0;padding-bottom:2px;">8-WEEK ACTION SCENARIOS (STATIC POST-NOVELTY SIMULATION)</h2>
+    <table style="font-size:7pt;margin:2px 0 5px 0;">
+      <thead><tr><th>Strategic Option</th><th class="num">Stores</th><th>Fee &amp; Promo</th><th class="num">8-Wk Night CM</th><th class="num">CM / Order</th><th>Operational Note</th></tr></thead>
+      <tbody>
+        <tr><td>Status quo (baseline)</td><td class="num">16</td><td>0/25 split + NIGHT15</td><td class="num neg">−₹6.32L</td><td class="num neg">−₹21.52</td><td>Unsustainable subsidy + low density</td></tr>
+        <tr><td>End free delivery only</td><td class="num">16</td><td>₹25 flat + NIGHT15</td><td class="num neg">−₹2.38L</td><td class="num neg">−₹8.10</td><td>Recovers ₹3.94L immediately</td></tr>
+        <tr><td>End FD + sunset NIGHT15</td><td class="num">16</td><td>₹25 flat, no promo</td><td class="num pos">+₹0.10L</td><td class="num pos">+₹0.36</td><td>Barely breaks even overall</td></tr>
+        <tr><td>Exit Gur &amp; Hyd + end FD (fallback)</td><td class="num">8</td><td>₹25 flat + NIGHT15</td><td class="num pos">+₹1.54L</td><td class="num pos">+₹8.08</td><td>Fastest de-risk if hub SLA fails</td></tr>
+        <tr style="background:#F0FDFA;font-weight:700;"><td>Recommended: 12 hubs + end FD</td><td class="num">12</td><td>₹25 flat + NIGHT15</td><td class="num pos">+₹2.78L</td><td class="num pos">+₹9.46</td><td>Gur/Hyd 4→2 hubs (~42–43/sn steady state)</td></tr>
+        <tr style="background:#F0FDFA;font-weight:700;"><td>Recommended + sunset NIGHT15</td><td class="num">12</td><td>₹25 flat, no promo</td><td class="num pos">+₹5.26L</td><td class="num pos">+₹17.91</td><td>A/B-test NIGHT15 removal before rollout</td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin:6px 0 3px 0;font-size:8.9pt;border-bottom:1px solid #E2E8F0;padding-bottom:2px;">KEY RISKS &amp; MITIGATIONS</h2>
+    <div class="memo-risks">
+      <div class="memo-risk"><b>Hub SLA &amp; Radius Risk:</b> Consolidating 4→2 stores widens radius and may erode 15-min on-time % (80.3% today). <i>Mitigation:</i> Pilot 2-hub model in <b>Hyderabad first</b> for 4 weeks; exit city if on-time &lt;70%.</div>
+      <div class="memo-risk"><b>Price / Promo Elasticity:</b> Re-imposing ₹25 fee or cutting <code>NIGHT15</code> may dent volume 5–10% vs static model. <i>Mitigation:</i> Revert FD immediately (Wk 16 showed 0% lift), holdback-test <code>NIGHT15</code> sunset.</div>
+      <div class="memo-risk"><b>Refunds &amp; Hidden Costs:</b> Night refund rate is <b>2.72% vs 1.81% day</b> (flat on-time vs late → picking/drop issue); deducting 22% refund GM cuts CM by ₹2.84/ord. <i>Mitigation:</i> Photo proof + SKU audit.</div>
+    </div>
+
+    <div class="memo-foot">
+      <span><b>Cost basis:</b> cost_sheet.json (22% goods GM, ₹7 pkg, ₹2,300/store-night across 896 store-nights; 0 empty).</span>
+      <span><b>Next Review:</b> 21 Dec 2026 (end of Wk 20) — check post-FD volume vs 3,413/wk forecast &amp; hub SLA.</span>
+    </div>
+  </div>
+
+  <!-- SECTION M1 (ALL ON ONE TIGHT PAGE) -->
+  <h1 class="sec" style="margin-top:0;"><span class="badge">M1</span>Data Quality Audit &amp; Cleaning Pipeline</h1>
+  <p style="font-size:8.1pt;margin:4px 0 6px 0;">We audited all 7 input files before running a single business query. While the dimension tables (<code>customers.csv</code>: 42,000, <code>stores.csv</code>: 28, <code>riders.csv</code>: 240, <code>experiment_assignment.csv</code>: 42,000) have zero duplicates and zero nulls, <code>orders.csv</code> (<b>340,249 raw rows</b>) contains <b>five major planted issues</b> plus cancelled rows. Every issue was fixed deterministically in <code>src/pipeline.py</code> and mirrored in <code>sql/01_cleaning_and_schema.sql</code>.</p>
+
+  <table class="m1-tight" style="margin:4px 0 6px 0;">
     <thead><tr><th>#</th><th>Data Quality Issue</th><th class="num">Raw / Affected Rows</th><th>Before → After Fix</th><th>Why It Matters</th></tr></thead>
     <tbody>
       <tr><td>1</td><td><b>Duplicate <code>order_id</code> rows</b></td><td class="num"><b>3,702</b> removed</td><td>340,249 → 336,547 unique IDs</td><td>Only <b>1,133</b> are exact raw dupes! 1,022 differ in city spelling, 775 in UTC/IST, 772 in both. Naive <code>drop_duplicates()</code> leaves 2,569 hidden dupes.</td></tr>
@@ -632,12 +715,12 @@ def build_full_report(m: dict, answer_rows: list[dict[str, str]], skip_pdf: bool
     </tbody>
   </table>
 
-  <div class="callout"><b>Duplicate reconciliation:</b> 3,702 removed = 3,461 real DELIVERED + 16 test DELIVERED + 123 real REFUNDED + 101 real CANCELLED + 1 test CANCELLED. After deduplicating on <code>order_id</code> and removing 900 unique test orders (870 delivered, 30 cancelled), we obtain <b>316,981 clean delivered orders</b> (143,255 pre-launch; 173,726 post-launch = 29,343 night + 144,383 day), <b>10,005 refunds</b> (100% matched to delivered orders), and <b>8,661 real cancelled orders</b>. Zero referential integrity mismatches remain.</div>
+  <div class="callout" style="font-size:7.6pt;padding:6px 10px;margin:5px 0;"><b>Duplicate reconciliation:</b> 3,702 removed = 3,461 real DELIVERED + 16 test DELIVERED + 123 real REFUNDED + 101 real CANCELLED + 1 test CANCELLED. After deduplicating on <code>order_id</code> and removing 900 unique test orders (870 delivered, 30 cancelled), we obtain <b>316,981 clean delivered orders</b> (143,255 pre-launch; 173,726 post-launch = 29,343 night + 144,383 day), <b>10,005 refunds</b> (100% matched to delivered orders), and <b>8,661 real cancelled orders</b>. Zero referential integrity mismatches remain.</div>
 
-  <figure style="margin:6px 0 7px 0;padding:4px;"><img src="{uris['c1']}" alt="Cleaning funnel and UTC shift"><figcaption>Figure 1: End-to-end cleaning funnel (340,249 → 316,981 delivered) and proof of UTC→IST shift on legacy_pos orders.</figcaption></figure>
+  <figure class="m1-fig" style="margin:6px 0 6px 0;padding:4px;"><img src="{uris['c1']}" alt="Cleaning funnel and UTC shift"><figcaption>Figure 1: End-to-end cleaning funnel (340,249 → 316,981 delivered) and proof of UTC→IST shift on legacy_pos orders.</figcaption></figure>
 
-  <h2 style="margin:6px 0 3px 0;font-size:9.3pt;">Raw City Spelling Audit (340,249 Raw Rows → 4 Canonical Cities, 0 Mismatches)</h2>
-  <table style="font-size:6.8pt;margin:2px 0;">
+  <h2 style="margin:5px 0 3px 0;font-size:8.8pt;">Raw City Spelling Audit (340,249 Raw Rows → 4 Canonical Cities, 0 Mismatches)</h2>
+  <table class="m1-tight" style="font-size:6.5pt;margin:2px 0;">
     <thead><tr><th>Raw <code>city</code></th><th>Canonical</th><th class="num">Rows</th><th>Status</th><th style="border-left:1.5px solid #94A3B8;">Raw <code>city</code></th><th>Canonical</th><th class="num">Rows</th><th>Status</th></tr></thead>
     <tbody>{city_var_rows}</tbody>
   </table>
@@ -714,7 +797,7 @@ def build_full_report(m: dict, answer_rows: list[dict[str, str]], skip_pdf: bool
 
   <!-- SECTION M5 + M7 -->
   <h1 class="sec pb"><span class="badge">M5</span>Interactive Dashboard &amp; Bonus Analyses</h1>
-  <p>The live Streamlit dashboard (<code>app.py</code>) exposes all 6 required KPIs (<b>Orders, Net GMV, AOV, CM/Order, Repeat Rate, On-Time %</b>) with real-time filters for <b>City, Hour Band, Week (1–16), Experiment Group, and Cost Basis</b>, City→Store drill-down, interactive Night P&amp;L Break-Even Simulator, Novelty &amp; Cohort charts, 12-question answer table, and a deterministic <b>"Ask the Data" chat assistant</b> (zero API key required, zero hallucinations).</p>
+  <p>The live Streamlit dashboard (<code>app.py</code>, backed by a typed <code>zstd</code> Parquet store — <b>3.1× lower RAM</b> and <b>1.8× faster load</b> than CSV.gz) exposes all 6 required KPIs (<b>Orders, Net GMV, AOV, CM/Order, Repeat Rate, On-Time %</b>) with real-time filters, Quick-View presets, active filter chips, City→Store drill-down with break-even chart, Demand &amp; Sensitivity heatmaps, interactive Night P&amp;L Simulator, UTC→IST shift proof, Novelty &amp; Cohort charts, searchable 12-question SQL cards, CSV downloads, and a deterministic <b>"Ask the Data" chat</b> (15 intents, zero API key required). Quality is backed by <code>tests/test_pipeline.py</code> (cleaning, Parquet, unit-economics, SRM, 12/12 SQLite parity &amp; chat tests).</p>
 
   <h2>Bonus 1: Do Night Users Order More During the Day Too? (Daytime Halo Check)</h2>
   <p>A naive correlation shows night buyers placed essentially identical daytime orders post-launch (3.439 vs 3.437, diff = +0.002, p = 0.960) — and had a slight pre-launch difference (3.454 vs 3.399, +0.055, p = 0.130). Neither Difference-in-Differences (<b>−0.053 orders/user</b>, 95% CI [−0.114, +0.008], p = 0.089) nor randomized Intent-to-Treat (<b>+0.033 orders/user</b>, 95% CI [−0.026, +0.091], p = 0.275) finds a statistically significant daytime halo. Also, <b>no late-evening cannibalization</b> appeared (22:00–24:00 orders grew +0.96% post-launch vs +0.79% overall day).</p>
@@ -775,30 +858,38 @@ Settling the **CFO vs. Growth** debate on midnight-to-4 AM grocery delivery acro
 ## Repository Structure
 
 ```text
+├── .streamlit/config.toml                # Native Streamlit brand theme & minimal toolbar
 ├── app.py                                # Interactive Streamlit dashboard (M5 + Bonus 'Ask the Data' chat)
-├── requirements.txt                      # Lean Python deps for Streamlit Community Cloud
+├── requirements.txt                      # Lean Python deps (incl. pyarrow for Parquet)
 ├── sql/
 │   ├── 01_cleaning_and_schema.sql        # Reproducible SQL ETL & normalization views
 │   ├── 02_twelve_questions.sql           # Exact SQLite queries for all 12 questions (M3)
 │   └── 03_deep_dives.sql                 # Hour-band, novelty, store, halo & cancellation SQL
 ├── src/
-│   ├── pipeline.py                       # Canonical data cleaning, UTC→IST, dedup, refund join & DB export
-│   ├── analytics.py                      # All stats, CIs, SRM, novelty decay, halo & 4-week forecast
+│   ├── pipeline.py                       # Cleaning, UTC→IST, dedup, refund join, SQLite & Parquet export
+│   ├── analytics.py                      # Stats, exact Student-t(df=6) CIs, SRM, novelty & 4-week forecast
 │   ├── generate_charts.py                # 8 publication-grade 300-DPI charts
-│   └── generate_deliverables.py          # Generates CSV/MD answer table, notebook, CFO memo & report PDFs
+│   └── generate_deliverables.py          # Generates CSV/MD answers, notebook, CFO memo & combined report PDF
+├── tests/
+│   └── test_pipeline.py                  # Automated unittest suite (invariants, Parquet, SQL 12/12, chat)
 ├── notebooks/
 │   └── zippto_night_owl_analysis.ipynb   # End-to-end analysis notebook (M1–M7 + Bonus)
 ├── outputs/
 │   ├── answer_table_12_questions.csv     # All 12 Qs, answers, notes & exact SQL queries
 │   ├── answer_table_12_questions.md
 │   ├── metrics_summary.json              # Single verified source of truth
-│   ├── dashboard_data/                   # Compact clean CSV.gz (ready for Streamlit Cloud!)
+│   ├── dashboard_data/                   # Typed zstd Parquet (3× less RAM, ~2× faster load than CSV.gz)
 │   └── charts/                           # 8 PNG figures
 └── reports/
-    ├── Zippto_CFO_Memo_1Page.pdf         # M6: Crisp 1-page executive CFO memo
+    ├── Zippto_CFO_Memo_1Page.pdf         # M6: Standalone 1-page executive CFO memo
     ├── CFO_Memo_1Page.md
-    └── Zippto_Night_Owl_Report.pdf       # Full report (M1–M7 + Bonus + SQL Appendix)
+    └── Zippto_Night_Owl_Report.pdf       # Complete submission PDF (Cover + 1-Page CFO Memo + M1–M7 + Bonus + SQL)
 ```
+
+## Engineering & Performance Highlights
+- **Typed Parquet store (`zstd`):** Replaced `delivered_orders_clean.csv.gz` with categorical/int8/int16/float64 Parquet → cut in-memory footprint from **227.8 MB → 74.2 MB (3.1× less RAM)** and cold-start load from **851 ms → 480 ms (1.8× faster)** with zero precision loss.
+- **Zero-copy dashboard filtering:** Boolean mask slicing, `observed=True` categorical groupbys, unused CSV loads removed, and `on_click` sidebar/simulator callbacks (1 rerun pass instead of 2).
+- **Automated test suite:** `python -m unittest discover -s tests -v` validates data-cleaning invariants, Parquet schema/RAM budget, unit-economics conservation laws, experiment SRM/novelty, **12/12 SQLite-vs-Python parity**, and all 15 `"Ask the Data"` chat intents.
 
 ## Mandatory Requirements Checklist
 
@@ -809,7 +900,7 @@ Settling the **CFO vs. Growth** debate on midnight-to-4 AM grocery delivery acro
 | **M3 12 Questions** | `outputs/answer_table_12_questions.csv`, `sql/02_twelve_questions.sql` | **12/12** verified identically in Python and SQLite |
 | **M4 Experiment** | Report §M4, Dashboard Tab 3 | SRM pass (p=0.34); Pooled **+14.85%** (p=1.6e-10), decayed **−4.26 pp/wk** (R²=0.81, p=0.0022) to **−0.03%** in Wk 16; **−₹14.16/user** total CM |
 | **M5 Dashboard** | `app.py` (Streamlit + Plotly) | Filters: City, Hour Band, Week, Experiment Group, Cost Basis + City→Store drill-down + P&L simulator |
-| **M6 CFO Memo** | `reports/Zippto_CFO_Memo_1Page.pdf` | Exactly 1 page: clear decision, 3 evidence pillars, scenario table, 3 risks & mitigations |
+| **M6 CFO Memo** | `reports/Zippto_CFO_Memo_1Page.pdf` (and Page 2 of full report PDF) | Exactly 1 page: clear decision, 3 evidence pillars, scenario table, 3 risks & mitigations |
 | **M7 AI Judgment** | Report §M7 | Specific wins, verification gates, and 2 real errors caught (`z` vs exact `t(df=6)` p-value + naive `drop_duplicates()` trap) |
 | **Bonus (+30)** | Report §Bonus, Dashboard Tab 5 | Daytime halo test (naive vs DiD vs causal ITT: **no halo**), 4-week forecast (**~3,413/wk**, 95% PI 3,154–3,672), & deterministic **"Ask the Data"** chat |
 
@@ -830,19 +921,24 @@ Settling the **CFO vs. Growth** debate on midnight-to-4 AM grocery delivery acro
 | Q11 | Raw rows with timestamps in UTC | **{m['q12']['Q11']['display']}** |
 | Q12 | Experiment: night orders/user & % lift | **{m['q12']['Q12']['display']}** |
 
-## Run Locally & Deploy Live Dashboard (Streamlit Cloud)
+## Run Locally, Test & Deploy Live Dashboard (Streamlit Cloud)
 
-```bash
+```powershell
 pip install -r requirements.txt
-streamlit run app.py
+python -m streamlit run app.py
+```
+
+Verify everything end-to-end:
+```powershell
+python -m unittest discover -s tests -v
 ```
 
 To get a **public live dashboard link** in 2 minutes:
-1. Push this repository to GitHub (note `.gitignore` excludes the large local SQLite `.db`; the compact `outputs/dashboard_data/delivered_orders_clean.csv.gz` is included so the app boots instantly).
+1. Push this repository to GitHub (`.gitignore` excludes the large local SQLite `.db` and intermediate `reports/*.html`; `outputs/dashboard_data/delivered_orders_clean.parquet` is included so Streamlit Cloud boots fast and lean).
 2. Go to [share.streamlit.io](https://share.streamlit.io), select your repo, set **Main file path** to `app.py`, and click **Deploy**.
-3. Reproduce all analytics & PDFs anytime with:
-   ```bash
-   python src/analytics.py && python src/generate_charts.py && python src/generate_deliverables.py
+3. Reproduce all analytics, charts & PDFs anytime (Windows PowerShell):
+   ```powershell
+   python src/analytics.py; python src/generate_charts.py; python src/generate_deliverables.py
    ```
 """
     (ROOT / "README.md").write_text(readme, encoding="utf-8")

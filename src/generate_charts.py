@@ -59,7 +59,9 @@ mpl.rcParams.update({
 def load_artifacts() -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     with open(OUTPUTS / "metrics_summary.json", encoding="utf-8") as f:
         m = json.load(f)
-    d = pd.read_csv(OUTPUTS / "dashboard_data" / "delivered_orders_clean.csv.gz")
+    pq = OUTPUTS / "dashboard_data" / "delivered_orders_clean.parquet"
+    gz = OUTPUTS / "dashboard_data" / "delivered_orders_clean.csv.gz"
+    d = pd.read_parquet(pq) if pq.exists() else pd.read_csv(gz)
     raw = pd.read_csv(ROOT / "Data" / "orders.csv", usecols=["source_system", "created_at", "status", "is_test", "order_id"])
     return m, d, raw
 

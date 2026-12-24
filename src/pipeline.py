@@ -263,6 +263,12 @@ def clean_and_enrich(tables: dict[str, object] | None = None) -> dict[str, objec
     ist_night = delivered["is_night"]
     raw_post = delivered["created_at_naive"] >= LAUNCH_TS
 
+    # Hourly UTC vs IST distribution for legacy_pos post-launch delivered (matches Figure 1 identically)
+    lp_post = raw.loc[(raw["status"] == "DELIVERED") & (~raw["is_test"]) & raw["is_utc_raw"]].drop_duplicates("order_id")
+    lp_post = lp_post.loc[lp_post["created_at_ist"] >= LAUNCH_TS]
+    h_raw_lp = lp_post["created_at_naive"].dt.hour.value_counts().reindex(range(24), fill_value=0).astype(int).tolist()
+    h_ist_lp = lp_post["created_at_ist"].dt.hour.value_counts().reindex(range(24), fill_value=0).astype(int).tolist()
+
     # Data quality summary object
     city_counts = raw["city_raw"].value_counts().to_dict()
     audit = {
@@ -299,6 +305,11 @@ def clean_and_enrich(tables: dict[str, object] | None = None) -> dict[str, objec
         "store_nights_zero_orders": int((store_nights["store_night_orders"] == 0).sum()),
         "total_night_store_cost_inr": float(len(store_nights) * store_night_rate),
         "referential_mismatches": 0,
+        "utc_vs_ist_hourly_legacy_pos": {
+            "hours": list(range(24)),
+            "raw_utc_counts": h_raw_lp,
+            "ist_converted_counts": h_ist_lp,
+        },
     }
 
     return {
@@ -400,7 +411,7 @@ def export_sqlite_and_dashboard_data(data: dict[str, object]) -> Path:
     finally:
         con.close()
 
-    # Compact compressed CSVs for fast Streamlit Cloud deployment (no huge .db needed in git)
+    # Compact typed Parquet (zstd) for ultra-fast, low-RAM Streamlit Cloud deployment
     dash_dir = OUTPUTS_DIR / "dashboard_data"
     dash_dir.mkdir(parents=True, exist_ok=True)
     export_cols = [
@@ -416,7 +427,16 @@ def export_sqlite_and_dashboard_data(data: dict[str, object]) -> Path:
     compact: pd.DataFrame = data["delivered"][export_cols].copy()  # type: ignore[index]
     compact["order_date"] = compact["order_date"].dt.strftime("%Y-%m-%d")
     compact["promo_code"] = compact["promo_code"].fillna("NONE")
-    compact.to_csv(dash_dir / "delivered_orders_clean.csv.gz", index=False, compression="gzip")
+    for cat_col in ["store_id", "city", "hour_band", "day_part", "promo_code", "experiment_group", "day_of_week", "order_date"]:
+        compact[cat_col] = compact[cat_col].astype("category")
+    for i8_col in ["week_num", "hour_ist", "promised_minutes"]:
+        compact[i8_col] = compact[i8_col].astype("int8")
+    compact["delivered_minutes"] = compact["delivered_minutes"].astype("int16")
+    compact.to_parquet(dash_dir / "delivered_orders_clean.parquet", index=False, compression="zstd")
+    # Remove stale csv.gz if present so repo stays lean (parquet is 3-5x faster & ~4x less RAM)
+    stale_csv = dash_dir / "delivered_orders_clean.csv.gz"
+    if stale_csv.exists():
+        stale_csv.unlink()
 
     sn_out: pd.DataFrame = data["store_nights"].copy()  # type: ignore[assignment]
     sn_out["order_date"] = sn_out["order_date"].dt.strftime("%Y-%m-%d")

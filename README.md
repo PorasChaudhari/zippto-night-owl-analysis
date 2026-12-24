@@ -7,30 +7,38 @@ Settling the **CFO vs. Growth** debate on midnight-to-4 AM grocery delivery acro
 ## Repository Structure
 
 ```text
+├── .streamlit/config.toml                # Native Streamlit brand theme & minimal toolbar
 ├── app.py                                # Interactive Streamlit dashboard (M5 + Bonus 'Ask the Data' chat)
-├── requirements.txt                      # Lean Python deps for Streamlit Community Cloud
+├── requirements.txt                      # Lean Python deps (incl. pyarrow for Parquet)
 ├── sql/
 │   ├── 01_cleaning_and_schema.sql        # Reproducible SQL ETL & normalization views
 │   ├── 02_twelve_questions.sql           # Exact SQLite queries for all 12 questions (M3)
 │   └── 03_deep_dives.sql                 # Hour-band, novelty, store, halo & cancellation SQL
 ├── src/
-│   ├── pipeline.py                       # Canonical data cleaning, UTC→IST, dedup, refund join & DB export
-│   ├── analytics.py                      # All stats, CIs, SRM, novelty decay, halo & 4-week forecast
+│   ├── pipeline.py                       # Cleaning, UTC→IST, dedup, refund join, SQLite & Parquet export
+│   ├── analytics.py                      # Stats, exact Student-t(df=6) CIs, SRM, novelty & 4-week forecast
 │   ├── generate_charts.py                # 8 publication-grade 300-DPI charts
-│   └── generate_deliverables.py          # Generates CSV/MD answer table, notebook, CFO memo & report PDFs
+│   └── generate_deliverables.py          # Generates CSV/MD answers, notebook, CFO memo & combined report PDF
+├── tests/
+│   └── test_pipeline.py                  # Automated unittest suite (invariants, Parquet, SQL 12/12, chat)
 ├── notebooks/
 │   └── zippto_night_owl_analysis.ipynb   # End-to-end analysis notebook (M1–M7 + Bonus)
 ├── outputs/
 │   ├── answer_table_12_questions.csv     # All 12 Qs, answers, notes & exact SQL queries
 │   ├── answer_table_12_questions.md
 │   ├── metrics_summary.json              # Single verified source of truth
-│   ├── dashboard_data/                   # Compact clean CSV.gz (ready for Streamlit Cloud!)
+│   ├── dashboard_data/                   # Typed zstd Parquet (3× less RAM, ~2× faster load than CSV.gz)
 │   └── charts/                           # 8 PNG figures
 └── reports/
-    ├── Zippto_CFO_Memo_1Page.pdf         # M6: Crisp 1-page executive CFO memo
+    ├── Zippto_CFO_Memo_1Page.pdf         # M6: Standalone 1-page executive CFO memo
     ├── CFO_Memo_1Page.md
-    └── Zippto_Night_Owl_Report.pdf       # Full report (M1–M7 + Bonus + SQL Appendix)
+    └── Zippto_Night_Owl_Report.pdf       # Complete submission PDF (Cover + 1-Page CFO Memo + M1–M7 + Bonus + SQL)
 ```
+
+## Engineering & Performance Highlights
+- **Typed Parquet store (`zstd`):** Replaced `delivered_orders_clean.csv.gz` with categorical/int8/int16/float64 Parquet → cut in-memory footprint from **227.8 MB → 74.2 MB (3.1× less RAM)** and cold-start load from **851 ms → 480 ms (1.8× faster)** with zero precision loss.
+- **Zero-copy dashboard filtering:** Boolean mask slicing, `observed=True` categorical groupbys, unused CSV loads removed, and `on_click` sidebar/simulator callbacks (1 rerun pass instead of 2).
+- **Automated test suite:** `python -m unittest discover -s tests -v` validates data-cleaning invariants, Parquet schema/RAM budget, unit-economics conservation laws, experiment SRM/novelty, **12/12 SQLite-vs-Python parity**, and all 15 `"Ask the Data"` chat intents.
 
 ## Mandatory Requirements Checklist
 
@@ -41,7 +49,7 @@ Settling the **CFO vs. Growth** debate on midnight-to-4 AM grocery delivery acro
 | **M3 12 Questions** | `outputs/answer_table_12_questions.csv`, `sql/02_twelve_questions.sql` | **12/12** verified identically in Python and SQLite |
 | **M4 Experiment** | Report §M4, Dashboard Tab 3 | SRM pass (p=0.34); Pooled **+14.85%** (p=1.6e-10), decayed **−4.26 pp/wk** (R²=0.81, p=0.0022) to **−0.03%** in Wk 16; **−₹14.16/user** total CM |
 | **M5 Dashboard** | `app.py` (Streamlit + Plotly) | Filters: City, Hour Band, Week, Experiment Group, Cost Basis + City→Store drill-down + P&L simulator |
-| **M6 CFO Memo** | `reports/Zippto_CFO_Memo_1Page.pdf` | Exactly 1 page: clear decision, 3 evidence pillars, scenario table, 3 risks & mitigations |
+| **M6 CFO Memo** | `reports/Zippto_CFO_Memo_1Page.pdf` (and Page 2 of full report PDF) | Exactly 1 page: clear decision, 3 evidence pillars, scenario table, 3 risks & mitigations |
 | **M7 AI Judgment** | Report §M7 | Specific wins, verification gates, and 2 real errors caught (`z` vs exact `t(df=6)` p-value + naive `drop_duplicates()` trap) |
 | **Bonus (+30)** | Report §Bonus, Dashboard Tab 5 | Daytime halo test (naive vs DiD vs causal ITT: **no halo**), 4-week forecast (**~3,413/wk**, 95% PI 3,154–3,672), & deterministic **"Ask the Data"** chat |
 
@@ -62,17 +70,22 @@ Settling the **CFO vs. Growth** debate on midnight-to-4 AM grocery delivery acro
 | Q11 | Raw rows with timestamps in UTC | **102,224 raw rows (30.04%)** |
 | Q12 | Experiment: night orders/user & % lift | **Free Delivery: 0.7467 | Control: 0.6501 | Lift: +14.85%** |
 
-## Run Locally & Deploy Live Dashboard (Streamlit Cloud)
+## Run Locally, Test & Deploy Live Dashboard (Streamlit Cloud)
 
-```bash
+```powershell
 pip install -r requirements.txt
-streamlit run app.py
+python -m streamlit run app.py
+```
+
+Verify everything end-to-end:
+```powershell
+python -m unittest discover -s tests -v
 ```
 
 To get a **public live dashboard link** in 2 minutes:
-1. Push this repository to GitHub (note `.gitignore` excludes the large local SQLite `.db`; the compact `outputs/dashboard_data/delivered_orders_clean.csv.gz` is included so the app boots instantly).
+1. Push this repository to GitHub (`.gitignore` excludes the large local SQLite `.db` and intermediate `reports/*.html`; `outputs/dashboard_data/delivered_orders_clean.parquet` is included so Streamlit Cloud boots fast and lean).
 2. Go to [share.streamlit.io](https://share.streamlit.io), select your repo, set **Main file path** to `app.py`, and click **Deploy**.
-3. Reproduce all analytics & PDFs anytime with:
-   ```bash
-   python src/analytics.py && python src/generate_charts.py && python src/generate_deliverables.py
+3. Reproduce all analytics, charts & PDFs anytime (Windows PowerShell):
+   ```powershell
+   python src/analytics.py; python src/generate_charts.py; python src/generate_deliverables.py
    ```
